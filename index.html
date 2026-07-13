@@ -3,43 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wifi Tech - Professional Speed Test</title>
+    <title>Wifi Tech Pro</title>
     <style>
-        body { font-family: 'Segoe UI', Arial, sans-serif; text-align: center; background: #f0f2f5; padding: 30px 15px; color: #333; }
-        .card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); display: inline-block; width: 100%; max-width: 420px; box-sizing: border-box; }
-        h2 { margin-top: 0; color: #007bff; }
-        
-        .info-box { background: #f8f9fa; padding: 12px; border-radius: 10px; margin-bottom: 20px; text-align: left; font-size: 14px; border-left: 5px solid #007bff; }
-        .info-item { margin: 5px 0; font-weight: 500; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; text-align: center; background: #f0f2f5; padding: 20px 10px; color: #333; }
+        .card { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: inline-block; width: 100%; max-width: 400px; box-sizing: border-box; }
+        h2 { margin: 0 0 20px 0; color: #007bff; }
+        .info-box { background: #f8f9fa; padding: 15px; border-radius: 12px; margin-bottom: 20px; text-align: left; font-size: 14px; border-left: 5px solid #007bff; }
+        .info-item { margin: 5px 0; font-weight: bold; }
         .info-value { color: #555; font-weight: normal; }
-
-        .speed-section { display: flex; justify-content: space-between; margin: 20px 0; }
-        .speed-box { width: 48%; background: #f8f9fa; padding: 15px 5px; border-radius: 12px; box-sizing: border-box; }
-        .speed-title { font-size: 14px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
-        .speed-value { font-size: 32px; font-weight: bold; color: #222; }
-        
-        .unit { font-size: 14px; color: #888; font-weight: normal; }
-        .status { color: #666; font-weight: bold; font-size: 15px; margin: 15px 0; height: 20px; }
-        
-        .btn { background: #007bff; color: white; border: none; padding: 15px; font-size: 16px; border-radius: 10px; cursor: pointer; width: 100%; font-weight: bold; transition: background 0.2s; }
-        .btn:disabled { background: #cccccc; cursor: not-allowed; }
-        
-        .running { color: #ff9800 !important; animation: pulse 1s infinite alternate; }
-        @keyframes pulse { from { opacity: 0.6; } to { opacity: 1; } }
+        .speed-section { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .speed-box { width: 48%; background: #f8f9fa; padding: 10px 5px; border-radius: 12px; }
+        .speed-title { font-size: 12px; color: #666; text-transform: uppercase; margin-bottom: 5px; }
+        .speed-value { font-size: 24px; font-weight: bold; color: #222; }
+        .unit { font-size: 12px; color: #888; }
+        .status { color: #666; font-weight: bold; margin-bottom: 20px; height: 20px; }
+        .btn { background: #007bff; color: white; border: none; padding: 15px; font-size: 16px; border-radius: 10px; cursor: pointer; width: 100%; font-weight: bold; }
+        .btn:disabled { background: #ccc; }
+        .running { color: #ff9800; }
     </style>
 </head>
 <body>
 
 <div class="card">
     <h2>Wifi Tech Pro</h2>
-    
-    <!-- Bagian Deteksi ISP & IP -->
     <div class="info-box">
         <div class="info-item">ISP: <span id="isp-name" class="info-value">Mendeteksi...</span></div>
         <div class="info-item">IP: <span id="ip-address" class="info-value">Mendeteksi...</span></div>
     </div>
 
-    <!-- Bagian Tampilan Kecepatan -->
     <div class="speed-section">
         <div class="speed-box">
             <div class="speed-title">⬇️ Download</div>
@@ -51,125 +42,81 @@
         </div>
     </div>
 
-    <p class="status" id="status-display">Siap melakukan pengujian</p>
-    <button class="btn" id="start-btn" onclick="runFullSpeedTest()">Mulai Uji Jaringan</button>
+    <p class="status" id="status-display">Siap</p>
+    <button class="btn" id="start-btn" onclick="runTest()">Mulai Uji Jaringan</button>
 </div>
 
 <script>
-// 1. LOGIKA MENDETEKSI ISP DAN IP OTOMATIS SAAT HALAMAN DIBUKA
-async function detectNetworkDetails() {
+// DETEKSI ISP & IP
+async function detectNetwork() {
     try {
-        // Menggunakan API gratis tanpa token untuk mendapatkan info IP dan nama ISP
-        const response = await fetch('https://ipapi.is/'); 
-        if (!response.ok) throw new Error();
+        const response = await fetch('https://ip-api.com/json/');
         const data = await response.json();
-        
-        document.getElementById('ip-address').innerText = data.ip || "Tidak terdeteksi";
-        // Mengambil nama perusahaan penyedia internet (ISP)
-        document.getElementById('isp-name').innerText = (data.asn && data.asn.org) ? data.asn.org : "Tidak terdeteksi";
-    } catch (error) {
-        document.getElementById('ip-address').innerText = "Gagal memuat";
-        document.getElementById('isp-name').innerText = "Gagal memuat";
+        if(data.status === 'success') {
+            document.getElementById('ip-address').innerText = data.query;
+            document.getElementById('isp-name').innerText = data.isp;
+        } else {
+            throw new Error();
+        }
+    } catch (e) {
+        // Fallback ke ipinfo jika ip-api gagal
+        fetch('https://ipinfo.io/json').then(r => r.json()).then(data => {
+            document.getElementById('ip-address').innerText = data.ip;
+            document.getElementById('isp-name').innerText = data.org;
+        }).catch(() => {
+            document.getElementById('ip-address').innerText = "Gagal";
+            document.getElementById('isp-name').innerText = "Gagal";
+        });
     }
 }
+window.onload = detectNetwork;
 
-// Jalankan deteksi otomatis begitu web selesai loading
-window.onload = detectNetworkDetails;
+// LOGIKA SPEED TEST
+async function runTest() {
+    const dDisplay = document.getElementById('download-display');
+    const uDisplay = document.getElementById('upload-display');
+    const status = document.getElementById('status-display');
+    const btn = document.getElementById('start-btn');
 
-// 2. LOGIKA UTAMA SPEED TEST (DOWNLOAD & UPLOAD)
-async function runFullSpeedTest() {
-    const downloadDisplay = document.getElementById('download-display');
-    const uploadDisplay = document.getElementById('upload-display');
-    const statusDisplay = document.getElementById('status-display');
-    const startBtn = document.getElementById('start-btn');
+    btn.disabled = true;
     
-    startBtn.disabled = true;
-    statusDisplay.style.color = "#ff9800";
+    // DOWNLOAD TEST
+    status.innerText = "Menguji Download...";
+    let dStartTime = performance.now();
+    let dReceived = 0;
+    const dUrl = "https://speed.cloudflare.com/__down?bytes=25000000&nocache=" + Math.random();
     
-    // --- SESI 1: TES DOWNLOAD ---
-    statusDisplay.innerText = "Menguji Kecepatan Download...";
-    downloadDisplay.classList.add('running');
+    const dRes = await fetch(dUrl);
+    const dReader = dRes.body.getReader();
     
-    const downloadUrl = "https://speed.cloudflare.com/__down?bytes=40000000&nocache=" + new Date().getTime();
-    let downloadSpeedFinal = 0;
-    
-    try {
-        const response = await fetch(downloadUrl);
-        if (!response.ok) throw new Error("Koneksi download gagal");
-        
-        const reader = response.body.getReader();
-        let receivedLength = 0;
-        const startTime = performance.now();
-        
-        const downloadInterval = setInterval(() => {
-            const currentTime = performance.now();
-            const duration = (currentTime - startTime) / 1000;
-            if (duration > 0 && receivedLength > 0) {
-                const speedMbps = ((receivedLength * 8) / duration / 1000000).toFixed(2);
-                downloadDisplay.innerHTML = `${speedMbps} <span class="unit">Mbps</span>`;
-            }
-        }, 100);
-        
-        while(true) {
-            const {done, value} = await reader.read();
-            if (done) break;
-            receivedLength += value.length;
-        }
-        
-        clearInterval(downloadInterval);
-        const endTime = performance.now();
-        downloadSpeedFinal = ((receivedLength * 8) / ((endTime - startTime) / 1000) / 1000000).toFixed(2);
-        downloadDisplay.innerHTML = `${downloadSpeedFinal} <span class="unit">Mbps</span>`;
-        
-    } catch (err) {
-        statusDisplay.innerText = "Error Download: " + err.message;
-        startBtn.disabled = false;
-        downloadDisplay.classList.remove('running');
-        return;
+    let interval = setInterval(() => {
+        let seconds = (performance.now() - dStartTime) / 1000;
+        let mbps = ((dReceived * 8) / seconds / 1000000).toFixed(2);
+        dDisplay.innerHTML = `${mbps} <span class="unit">Mbps</span>`;
+    }, 200);
+
+    while(true) {
+        const {done, value} = await dReader.read();
+        if(done) break;
+        dReceived += value.length;
     }
+    clearInterval(interval);
     
-    downloadDisplay.classList.remove('running');
+    // UPLOAD TEST
+    status.innerText = "Menguji Upload...";
+    const uSize = 10 * 1024 * 1024;
+    const uData = new Uint8Array(uSize);
+    let uStartTime = performance.now();
     
-    // --- JEDA SEJENAK ---
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    await fetch("https://speed.cloudflare.com/__up?nocache=" + Math.random(), {method: 'POST', body: uData});
     
-    // --- SESI 2: TES UPLOAD ---
-    statusDisplay.innerText = "Menguji Kecepatan Upload...";
-    uploadDisplay.classList.add('running');
+    let uDuration = (performance.now() - uStartTime) / 1000;
+    let uMbps = ((uSize * 8) / uDuration / 1000000).toFixed(2);
+    uDisplay.innerHTML = `${uMbps} <span class="unit">Mbps</span>`;
     
-    // Membuat dummy data sebesar 15MB untuk diupload
-    const uploadSizeBits = 15 * 1024 * 1024 * 8; 
-    const dummyData = new Uint8Array(15 * 1024 * 1024); 
-    const uploadUrl = "https://speed.cloudflare.com/__up?nocache=" + new Date().getTime();
-    
-    const uploadStartTime = performance.now();
-    
-    try {
-        // Mengirimkan data ke Cloudflare menggunakan metode POST
-        const response = await fetch(uploadUrl, {
-            method: 'POST',
-            body: dummyData
-        });
-        
-        if (!response.ok) throw new Error("Koneksi upload gagal");
-        
-        const uploadEndTime = performance.now();
-        const uploadDuration = (uploadEndTime - uploadStartTime) / 1000;
-        const uploadSpeedFinal = (uploadSizeBits / uploadDuration / 1000000).toFixed(2);
-        
-        uploadDisplay.innerHTML = `${uploadSpeedFinal} <span class="unit">Mbps</span>`;
-        statusDisplay.innerText = "Semua Pengujian Selesai!";
-        statusDisplay.style.color = "#4CAF50";
-        
-    } catch (err) {
-        statusDisplay.innerText = "Error Upload: " + err.message;
-        statusDisplay.style.color = "#f44336";
-    } finally {
-        startBtn.disabled = false;
-        uploadDisplay.classList.remove('running');
-    }
+    status.innerText = "Selesai!";
+    btn.disabled = false;
 }
 </script>
-
 </body>
 </html>
