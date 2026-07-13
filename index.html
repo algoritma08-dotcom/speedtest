@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wifi Tech - Speed Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background: #f4f4f9; padding: 50px; }
+        .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: inline-block; }
+        .btn { background: #007bff; color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 5px; cursor: pointer; }
+        .btn:disabled { background: #cccccc; }
+        .result { font-size: 48px; font-weight: bold; color: #333; margin: 20px 0; }
+        .unit { font-size: 20px; color: #777; }
+        .status { color: #666; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Wifi Tech Speed Test</h2>
+    <div class="result" id="speed-display">0.00 <span class="unit">Mbps</span></div>
+    <p class="status" id="status-display">Siap melakukan pengujian</p>
+    <button class="btn" id="start-btn" onclick="startDownloadTest()">Mulai Tes</button>
+</div>
+
+<script>
+async function startDownloadTest() {
+    const speedDisplay = document.getElementById('speed-display');
+    const statusDisplay = document.getElementById('status-display');
+    const startBtn = document.getElementById('start-btn');
+    
+    startBtn.disabled = true;
+    statusDisplay.innerText = "Mengunduh file uji coba dari Cloudflare...";
+    
+    // Menggunakan file sampah 25MB dari Cloudflare cdn-cgi
+    // Ditambah timestamp (?t=...) agar browser tidak melakukan caching (menyimpan data palsu)
+    const testUrl = "https://speed.cloudflare.com/__down?bytes=25000000&nocache=" + new Date().getTime();
+    
+    const startTime = performance.now();
+    
+    try {
+        const response = await fetch(testUrl);
+        if (!response.ok) throw new Error("Gagal terhubung ke server");
+        
+        // Membaca seluruh data yang diunduh
+        const reader = response.body.getReader();
+        let receivedLength = 0;
+        
+        while(true) {
+            const {done, value} = await reader.read();
+            if (done) break;
+            receivedLength += value.length;
+        }
+        
+        const endTime = performance.now();
+        const durationInSeconds = (endTime - startTime) / 1000;
+        
+        // Menghitung Megabit per detik (Mbps)
+        const bitsLoaded = receivedLength * 8;
+        const speedBps = bitsLoaded / durationInSeconds;
+        const speedMbps = (speedBps / 1000000).toFixed(2);
+        
+        speedDisplay.innerHTML = `${speedMbps} <span class="unit">Mbps</span>`;
+        statusDisplay.innerText = "Tes Selesai!";
+        
+    } catch (error) {
+        statusDisplay.innerText = "Error: " + error.message;
+    } finally {
+        startBtn.disabled = false;
+    }
+}
+</script>
+
+</body>
+</html>
