@@ -3,118 +3,125 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wifi Tech Pro</title>
+    <title>Speedtest</title>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; text-align: center; background: #f0f2f5; padding: 20px 10px; color: #333; }
-        .card { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: inline-block; width: 100%; max-width: 400px; box-sizing: border-box; }
-        h2 { margin: 0 0 20px 0; color: #007bff; }
-        .info-box { background: #f8f9fa; padding: 15px; border-radius: 12px; margin-bottom: 20px; text-align: left; font-size: 14px; border-left: 5px solid #007bff; }
-        .info-item { margin: 5px 0; font-weight: bold; }
-        .info-value { color: #555; font-weight: normal; }
-        .speed-section { display: flex; justify-content: space-between; margin-bottom: 20px; }
-        .speed-box { width: 48%; background: #f8f9fa; padding: 10px 5px; border-radius: 12px; }
-        .speed-title { font-size: 12px; color: #666; text-transform: uppercase; margin-bottom: 5px; }
-        .speed-value { font-size: 24px; font-weight: bold; color: #222; }
-        .unit { font-size: 12px; color: #888; }
-        .status { color: #666; font-weight: bold; margin-bottom: 20px; height: 20px; }
-        .btn { background: #007bff; color: white; border: none; padding: 15px; font-size: 16px; border-radius: 10px; cursor: pointer; width: 100%; font-weight: bold; }
-        .btn:disabled { background: #ccc; }
-        .running { color: #ff9800; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-align: center; background: #0f172a; padding: 20px 10px; color: #fff; }
+        .card { background: #1e293b; padding: 25px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); display: inline-block; width: 100%; max-width: 400px; box-sizing: border-box; }
+        h2 { margin: 0 0 20px 0; color: #38bdf8; font-size: 24px; }
+        
+        /* Speedometer Styles */
+        .gauge-container { position: relative; width: 200px; height: 100px; margin: 20px auto; overflow: hidden; }
+        .gauge-background { width: 200px; height: 200px; border-radius: 50%; border: 15px solid #334155; box-sizing: border-box; }
+        .gauge-fill { position: absolute; top: 0; left: 0; width: 200px; height: 200px; border-radius: 50%; border: 15px solid #38bdf8; box-sizing: border-box; border-bottom-color: transparent; border-right-color: transparent; transform: rotate(-45deg); transition: transform 0.5s ease; }
+        .speed-text { position: absolute; top: 50px; width: 100%; font-size: 28px; font-weight: bold; }
+        .unit-text { font-size: 14px; color: #94a3b8; }
+
+        .info-box { background: #334155; padding: 12px; border-radius: 12px; margin-bottom: 20px; text-align: left; font-size: 13px; color: #cbd5e1; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .stat-box { background: #334155; padding: 10px; border-radius: 10px; }
+        .stat-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; }
+        .stat-value { font-size: 18px; font-weight: bold; margin-top: 5px; }
+        
+        .btn { background: #38bdf8; color: #0f172a; border: none; padding: 15px; font-size: 16px; border-radius: 12px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s; }
+        .btn:disabled { background: #64748b; color: #fff; }
     </style>
 </head>
 <body>
 
 <div class="card">
-    <h2>Wifi Tech Pro</h2>
+    <h2>Speedtest</h2>
+    
     <div class="info-box">
-        <div class="info-item">ISP: <span id="isp-name" class="info-value">Mendeteksi...</span></div>
-        <div class="info-item">IP: <span id="ip-address" class="info-value">Mendeteksi...</span></div>
+        <div>ISP: <span id="isp-name">Mendeteksi...</span></div>
+        <div>IP: <span id="ip-address">Mendeteksi...</span></div>
     </div>
 
-    <div class="speed-section">
-        <div class="speed-box">
-            <div class="speed-title">⬇️ Download</div>
-            <div class="speed-value" id="download-display">0.00 <span class="unit">Mbps</span></div>
+    <!-- Gauge Speedometer -->
+    <div class="gauge-container">
+        <div class="gauge-background"></div>
+        <div class="gauge-fill" id="gauge-fill"></div>
+        <div class="speed-text" id="speed-display">0.00</div>
+        <div style="position: absolute; top: 85px; width: 100%; font-size: 12px; color: #94a3b8;">Mbps</div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-box">
+            <div class="stat-label">Download</div>
+            <div class="stat-value" id="dl-val">0.00</div>
         </div>
-        <div class="speed-box">
-            <div class="speed-title">⬆️ Upload</div>
-            <div class="speed-value" id="upload-display">0.00 <span class="unit">Mbps</span></div>
+        <div class="stat-box">
+            <div class="stat-label">Upload</div>
+            <div class="stat-value" id="ul-val">0.00</div>
         </div>
     </div>
 
-    <p class="status" id="status-display">Siap</p>
-    <button class="btn" id="start-btn" onclick="runTest()">Mulai Uji Jaringan</button>
+    <button class="btn" id="start-btn" onclick="runTest()">Mulai Pengujian</button>
 </div>
 
 <script>
-// DETEKSI ISP & IP
 async function detectNetwork() {
     try {
-        const response = await fetch('https://ip-api.com/json/');
-        const data = await response.json();
-        if(data.status === 'success') {
-            document.getElementById('ip-address').innerText = data.query;
-            document.getElementById('isp-name').innerText = data.isp;
-        } else {
-            throw new Error();
-        }
+        const res = await fetch('https://ip-api.com/json/');
+        const data = await res.json();
+        document.getElementById('ip-address').innerText = data.query;
+        document.getElementById('isp-name').innerText = data.isp;
     } catch (e) {
-        // Fallback ke ipinfo jika ip-api gagal
-        fetch('https://ipinfo.io/json').then(r => r.json()).then(data => {
+        fetch('https://ipinfo.io/json').then(r=>r.json()).then(data => {
             document.getElementById('ip-address').innerText = data.ip;
             document.getElementById('isp-name').innerText = data.org;
         }).catch(() => {
-            document.getElementById('ip-address').innerText = "Gagal";
-            document.getElementById('isp-name').innerText = "Gagal";
+            document.getElementById('ip-address').innerText = "Offline";
+            document.getElementById('isp-name').innerText = "Offline";
         });
     }
 }
 window.onload = detectNetwork;
 
-// LOGIKA SPEED TEST
-async function runTest() {
-    const dDisplay = document.getElementById('download-display');
-    const uDisplay = document.getElementById('upload-display');
-    const status = document.getElementById('status-display');
-    const btn = document.getElementById('start-btn');
+function updateGauge(speed) {
+    const display = document.getElementById('speed-display');
+    const gauge = document.getElementById('gauge-fill');
+    display.innerText = speed;
+    // Gauge logika: Max speed diasumsikan 100 Mbps untuk animasi penuh
+    let rotation = Math.min(speed * 1.8 - 45, 135); 
+    gauge.style.transform = `rotate(${rotation}deg)`;
+}
 
+async function runTest() {
+    const btn = document.getElementById('start-btn');
+    const dlVal = document.getElementById('dl-val');
+    const ulVal = document.getElementById('ul-val');
     btn.disabled = true;
     
-    // DOWNLOAD TEST
-    status.innerText = "Menguji Download...";
-    let dStartTime = performance.now();
-    let dReceived = 0;
-    const dUrl = "https://speed.cloudflare.com/__down?bytes=25000000&nocache=" + Math.random();
-    
-    const dRes = await fetch(dUrl);
-    const dReader = dRes.body.getReader();
+    // Download Test
+    let dlStart = performance.now();
+    let dlReceived = 0;
+    const dlUrl = "https://speed.cloudflare.com/__down?bytes=25000000&nocache=" + Math.random();
+    const res = await fetch(dlUrl);
+    const reader = res.body.getReader();
     
     let interval = setInterval(() => {
-        let seconds = (performance.now() - dStartTime) / 1000;
-        let mbps = ((dReceived * 8) / seconds / 1000000).toFixed(2);
-        dDisplay.innerHTML = `${mbps} <span class="unit">Mbps</span>`;
+        let sec = (performance.now() - dlStart) / 1000;
+        let mbps = ((dlReceived * 8) / sec / 1000000).toFixed(2);
+        updateGauge(mbps);
     }, 200);
 
     while(true) {
-        const {done, value} = await dReader.read();
+        const {done, value} = await reader.read();
         if(done) break;
-        dReceived += value.length;
+        dlReceived += value.length;
     }
     clearInterval(interval);
-    
-    // UPLOAD TEST
-    status.innerText = "Menguji Upload...";
-    const uSize = 10 * 1024 * 1024;
-    const uData = new Uint8Array(uSize);
-    let uStartTime = performance.now();
-    
+    dlVal.innerText = document.getElementById('speed-display').innerText;
+
+    // Upload Test
+    let ulStart = performance.now();
+    const uData = new Uint8Array(10 * 1024 * 1024);
     await fetch("https://speed.cloudflare.com/__up?nocache=" + Math.random(), {method: 'POST', body: uData});
-    
-    let uDuration = (performance.now() - uStartTime) / 1000;
-    let uMbps = ((uSize * 8) / uDuration / 1000000).toFixed(2);
-    uDisplay.innerHTML = `${uMbps} <span class="unit">Mbps</span>`;
-    
-    status.innerText = "Selesai!";
+    let ulSec = (performance.now() - ulStart) / 1000;
+    let ulMbps = ((10 * 8) / ulSec).toFixed(2);
+    ulVal.innerText = ulMbps;
+    updateGauge(ulMbps); // Update gauge ke hasil upload
+
     btn.disabled = false;
 }
 </script>
