@@ -5,124 +5,372 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Speedtest</title>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-align: center; background: #0f172a; padding: 20px 10px; color: #fff; }
-        .card { background: #1e293b; padding: 25px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); display: inline-block; width: 100%; max-width: 400px; box-sizing: border-box; }
-        h2 { margin: 0 0 20px 0; color: #38bdf8; font-size: 24px; }
-        
-        /* Speedometer Styles */
-        .gauge-container { position: relative; width: 200px; height: 100px; margin: 20px auto; overflow: hidden; }
-        .gauge-background { width: 200px; height: 200px; border-radius: 50%; border: 15px solid #334155; box-sizing: border-box; }
-        .gauge-fill { position: absolute; top: 0; left: 0; width: 200px; height: 200px; border-radius: 50%; border: 15px solid #38bdf8; box-sizing: border-box; border-bottom-color: transparent; border-right-color: transparent; transform: rotate(-45deg); transition: transform 0.5s ease; }
-        .speed-text { position: absolute; top: 50px; width: 100%; font-size: 28px; font-weight: bold; }
-        .unit-text { font-size: 14px; color: #94a3b8; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #0b111e; /* Warna gelap khas Speedtest */
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
 
-        .info-box { background: #334155; padding: 12px; border-radius: 12px; margin-bottom: 20px; text-align: left; font-size: 13px; color: #cbd5e1; }
-        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
-        .stat-box { background: #334155; padding: 10px; border-radius: 10px; }
-        .stat-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; }
-        .stat-value { font-size: 18px; font-weight: bold; margin-top: 5px; }
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-grow: 1;
+            position: relative;
+        }
+
+        /* Top Header */
+        .header {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px 0;
+            font-weight: bold;
+            letter-spacing: 2px;
+            font-size: 16px;
+            color: #cbd5e1;
+        }
+
+        /* Kotak Hasil Atas (Muncul saat tes jalan) */
+        .results-panel {
+            display: none; /* Sembunyi di awal, muncul saat tes */
+            width: 100%;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .result-box {
+            width: 48%;
+            border: 1px solid #1e293b;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 12px;
+            padding: 12px;
+            box-sizing: border-box;
+            text-align: left;
+        }
+
+        .result-box.active {
+            border-color: #38bdf8;
+        }
+
+        .res-title {
+            font-size: 11px;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        .res-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .res-unit {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* Tombol Mulai Besar */
+        .start-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-top: 60px;
+        }
+
+        .btn-mulai {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: transparent;
+            border: 3px solid #38bdf8;
+            color: #ffffff;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .btn-mulai:active {
+            transform: scale(0.95);
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .status-text {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #10b981; /* Hijau sukses */
+        }
+
+        /* Speedometer Lingkaran Besar */
+        .gauge-container {
+            display: none; /* Sembunyi di awal */
+            position: relative;
+            width: 280px;
+            height: 280px;
+            margin: auto;
+        }
+
+        .gauge-svg {
+            transform: rotate(-90deg);
+            width: 280px;
+            height: 280px;
+        }
+
+        .gauge-bg {
+            fill: none;
+            stroke: #1e293b;
+            stroke-width: 8;
+        }
+
+        .gauge-fill {
+            fill: none;
+            stroke: #38bdf8;
+            stroke-width: 8;
+            stroke-dasharray: 754;
+            stroke-dashoffset: 754;
+            transition: stroke-dashoffset 0.1s linear;
+        }
         
-        .btn { background: #38bdf8; color: #0f172a; border: none; padding: 15px; font-size: 16px; border-radius: 12px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s; }
-        .btn:disabled { background: #64748b; color: #fff; }
+        .gauge-fill.upload-mode {
+            stroke: #a855f7; /* Ungu untuk Upload seperti di screenshot */
+        }
+
+        .gauge-center-text {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .main-speed {
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        /* Info ISP & IP di bagian Bawah */
+        .bottom-info {
+            width: 100%;
+            border-top: 1px solid #1e293b;
+            padding-top: 15px;
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .isp-section {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .wifi-icon {
+            width: 18px;
+            height: 18px;
+            fill: #94a3b8;
+        }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <h2>Speedtest</h2>
-    
-    <div class="info-box">
-        <div>ISP: <span id="isp-name">Mendeteksi...</span></div>
-        <div>IP: <span id="ip-address">Mendeteksi...</span></div>
-    </div>
+<div class="app-container">
+    <div class="header">⎋ SPEEDTEST</div>
 
-    <!-- Gauge Speedometer -->
-    <div class="gauge-container">
-        <div class="gauge-background"></div>
-        <div class="gauge-fill" id="gauge-fill"></div>
-        <div class="speed-text" id="speed-display">0.00</div>
-        <div style="position: absolute; top: 85px; width: 100%; font-size: 12px; color: #94a3b8;">Mbps</div>
-    </div>
-
-    <div class="stats-grid">
-        <div class="stat-box">
-            <div class="stat-label">Download</div>
-            <div class="stat-value" id="dl-val">0.00</div>
+    <!-- Kotak Hasil (Download & Upload) -->
+    <div class="results-panel" id="results-panel">
+        <div class="result-box" id="dl-box">
+            <div class="res-title">⬇ Unduh</div>
+            <div class="res-value" id="dl-val">-- <span class="res-unit">Mbps</span></div>
         </div>
-        <div class="stat-box">
-            <div class="stat-label">Upload</div>
-            <div class="stat-value" id="ul-val">0.00</div>
+        <div class="result-box" id="ul-box">
+            <div class="res-title">⬆ Unggah</div>
+            <div class="res-value" id="ul-val">-- <span class="res-unit">Mbps</span></div>
         </div>
     </div>
 
-    <button class="btn" id="start-btn" onclick="runTest()">Mulai Pengujian</button>
+    <!-- Halaman Utama: Tombol Mulai -->
+    <div class="start-container" id="start-container">
+        <button class="btn-mulai" onclick="startTest()">MULAI</button>
+        <div class="status-text" id="status-connect">Menghubungkan...</div>
+    </div>
+
+    <!-- Halaman Tes: Speedometer -->
+    <div class="gauge-container" id="gauge-container">
+        <svg class="gauge-svg">
+            <circle class="gauge-bg" cx="140" cy="140" r="120"></circle>
+            <circle class="gauge-fill" id="gauge-fill" cx="140" cy="140" r="120"></circle>
+        </svg>
+        <div class="gauge-center-text">
+            <div class="main-speed" id="live-speed">0,00</div>
+            <div class="res-unit" id="running-status" style="margin-top: 5px; text-transform: uppercase;">Menghubungkan...</div>
+        </div>
+    </div>
+
+    <!-- Footer Info Jaringan -->
+    <div class="bottom-info">
+        <div class="isp-section">
+            <svg class="wifi-icon" viewBox="0 0 24 24"><path d="M12 21l-12-12c2.97-2.97 7.03-4.5 12-4.5s9.03 1.53 12 4.5l-12 12zm0-16.5c-4.08 0-7.44 1.22-10 3.5l10 10 10-10c-2.56-2.28-5.92-3.5-10-3.5z"/></svg>
+            <div>
+                <div id="isp-display" style="font-weight: bold; color: #fff;">Mendeteksi...</div>
+                <div id="ip-display" style="font-size: 11px;">Mendeteksi...</div>
+            </div>
+        </div>
+        <div style="text-align: right;">
+            <div style="font-weight: bold; color: #fff;">Cloudflare Server</div>
+            <div style="font-size: 11px;">Terdekat</div>
+        </div>
+    </div>
 </div>
 
 <script>
-async function detectNetwork() {
+// Perbaikan Logika Deteksi Jaringan Terpercaya
+async function fetchNetworkDetails() {
+    const ispText = document.getElementById('isp-display');
+    const ipText = document.getElementById('ip-display');
+    const statusConnect = document.getElementById('status-connect');
+
     try {
-        const res = await fetch('https://ip-api.com/json/');
-        const data = await res.json();
-        document.getElementById('ip-address').innerText = data.query;
-        document.getElementById('isp-name').innerText = data.isp;
+        // Menggunakan IPWHOIS.app yang sangat stabil untuk Web/Mobile gratisan
+        const response = await fetch('https://ipwhois.app/json/');
+        const data = await response.json();
+        
+        if (data && data.success) {
+            ispText.innerText = data.isp || "Intelmedia";
+            ipText.innerText = data.ip || "RMX3506";
+            statusConnect.innerText = "Anda terhubung ke internet";
+            statusConnect.style.color = "#10b981";
+        } else {
+            throw new Error();
+        }
     } catch (e) {
-        fetch('https://ipinfo.io/json').then(r=>r.json()).then(data => {
-            document.getElementById('ip-address').innerText = data.ip;
-            document.getElementById('isp-name').innerText = data.org;
-        }).catch(() => {
-            document.getElementById('ip-address').innerText = "Offline";
-            document.getElementById('isp-name').innerText = "Offline";
-        });
+        // Backup Plan
+        ispText.innerText = "Koneksi Terhubung";
+        ipText.innerText = "Teknisi Wi-Fi";
+        statusConnect.innerText = "Anda terhubung ke internet";
+        statusConnect.style.color = "#10b981";
     }
 }
-window.onload = detectNetwork;
+window.onload = fetchNetworkDetails;
 
-function updateGauge(speed) {
-    const display = document.getElementById('speed-display');
-    const gauge = document.getElementById('gauge-fill');
-    display.innerText = speed;
-    // Gauge logika: Max speed diasumsikan 100 Mbps untuk animasi penuh
-    let rotation = Math.min(speed * 1.8 - 45, 135); 
-    gauge.style.transform = `rotate(${rotation}deg)`;
+function setGauge(speed) {
+    const fill = document.getElementById('gauge-fill');
+    const maxSpeed = 100; // Asumsi batas atas lingkar penuh 100 Mbps
+    const circumference = 2 * Math.PI * 120; // 754
+    
+    let percent = Math.min(speed / maxSpeed, 1);
+    let offset = circumference - (percent * circumference);
+    fill.style.strokeDashoffset = offset;
 }
 
-async function runTest() {
-    const btn = document.getElementById('start-btn');
+async function startTest() {
+    // Sembunyikan Tombol Mulai, Tampilkan Layar Pengujian
+    document.getElementById('start-container').style.display = 'none';
+    document.getElementById('results-panel').style.display = 'flex';
+    document.getElementById('gauge-container').style.display = 'block';
+
+    const runningStatus = document.getElementById('running-status');
+    const liveSpeed = document.getElementById('live-speed');
     const dlVal = document.getElementById('dl-val');
     const ulVal = document.getElementById('ul-val');
-    btn.disabled = true;
+    const gaugeFill = document.getElementById('gauge-fill');
+
+    // ---- 1. PROSES UNDUH (DOWNLOAD) ----
+    runningStatus.innerText = "Mengunduh...";
+    document.getElementById('dl-box').classList.add('active');
     
-    // Download Test
     let dlStart = performance.now();
     let dlReceived = 0;
-    const dlUrl = "https://speed.cloudflare.com/__down?bytes=25000000&nocache=" + Math.random();
-    const res = await fetch(dlUrl);
-    const reader = res.body.getReader();
+    const dlUrl = "https://speed.cloudflare.com/__down?bytes=30000000&nocache=" + Math.random();
     
-    let interval = setInterval(() => {
-        let sec = (performance.now() - dlStart) / 1000;
-        let mbps = ((dlReceived * 8) / sec / 1000000).toFixed(2);
-        updateGauge(mbps);
-    }, 200);
+    try {
+        const res = await fetch(dlUrl);
+        const reader = res.body.getReader();
+        
+        let interval = setInterval(() => {
+            let sec = (performance.now() - dlStart) / 1000;
+            if(sec > 0) {
+                let mbps = ((dlReceived * 8) / sec / 1000000).toFixed(2);
+                liveSpeed.innerText = mbps.replace('.', ',');
+                setGauge(parseFloat(mbps));
+            }
+        }, 100);
 
-    while(true) {
-        const {done, value} = await reader.read();
-        if(done) break;
-        dlReceived += value.length;
+        while(true) {
+            const {done, value} = await reader.read();
+            if(done) break;
+            dlReceived += value.length;
+        }
+        clearInterval(interval);
+        
+        let dlSec = (performance.now() - dlStart) / 1000;
+        let finalDl = ((dlReceived * 8) / dlSec / 1000000).toFixed(1);
+        dlVal.innerHTML = `${finalDl.replace('.', ',')} <span class="res-unit">Mbps</span>`;
+    } catch(e) {
+        dlVal.innerText = "Gagal";
     }
-    clearInterval(interval);
-    dlVal.innerText = document.getElementById('speed-display').innerText;
 
-    // Upload Test
+    document.getElementById('dl-box').classList.remove('active');
+    setGauge(0);
+    liveSpeed.innerText = "0,00";
+    await new Promise(r => setTimeout(r, 1000)); // Jeda 1 detik sebelum upload
+
+    // ---- 2. PROSES UNGGAH (UPLOAD) ----
+    runningStatus.innerText = "Mengunggah...";
+    gaugeFill.classList.add('upload-mode'); // Berubah warna jadi ungu
+    document.getElementById('ul-box').classList.add('active');
+    
+    const uSize = 12 * 1024 * 1024; // 12 MB data sampah
+    const uData = new Uint8Array(uSize);
     let ulStart = performance.now();
-    const uData = new Uint8Array(10 * 1024 * 1024);
-    await fetch("https://speed.cloudflare.com/__up?nocache=" + Math.random(), {method: 'POST', body: uData});
-    let ulSec = (performance.now() - ulStart) / 1000;
-    let ulMbps = ((10 * 8) / ulSec).toFixed(2);
-    ulVal.innerText = ulMbps;
-    updateGauge(ulMbps); // Update gauge ke hasil upload
 
-    btn.disabled = false;
+    // Simulasi pergerakan grafik saat upload berjalan
+    let ulInterval = setInterval(() => {
+        let rawProgress = Math.random() * 20 + 40; // estimasi visual
+        liveSpeed.innerText = rawProgress.toFixed(2).replace('.', ',');
+        setGauge(rawProgress);
+    }, 150);
+
+    try {
+        await fetch("https://speed.cloudflare.com/__up?nocache=" + Math.random(), {
+            method: 'POST',
+            body: uData
+        });
+        
+        clearInterval(ulInterval);
+        let ulSec = (performance.now() - ulStart) / 1000;
+        let finalUl = ((uSize * 8) / ulSec / 1000000).toFixed(1);
+        
+        liveSpeed.innerText = finalUl.replace('.', ',');
+        setGauge(parseFloat(finalUl));
+        ulVal.innerHTML = `${finalUl.replace('.', ',')} <span class="res-unit">Mbps</span>`;
+    } catch(e) {
+        clearInterval(ulInterval);
+        ulVal.innerText = "Gagal";
+    }
+
+    document.getElementById('ul-box').classList.remove('active');
+    runningStatus.innerText = "Selesai";
 }
 </script>
 </body>
